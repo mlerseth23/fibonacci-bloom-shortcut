@@ -98,7 +98,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-off
     height: 168px;
     margin-left: -59px;
     margin-top: -148px;
-    padding: 16px 8px 0;
+    padding: 4px 8px 0;
     border: none;
     background: linear-gradient(110deg, #9bd8a9, #398b70);
     color: #0b2b23;
