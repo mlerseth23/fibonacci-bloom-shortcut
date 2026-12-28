@@ -95,36 +95,62 @@ button:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-off
     left: 50%;
     top: 50%;
     width: 118px;
-    height: 168px;
+    height: 188px;
     margin-left: -59px;
-    margin-top: -148px;
-    padding: 4px 8px 0;
+    margin-top: -168px;
+    padding: 16px 8px 0;
     border: none;
     background: linear-gradient(110deg, #9bd8a9, #398b70);
     color: #0b2b23;
     clip-path: polygon(50% 0%, 80% 20%, 98% 63%, 81% 91%, 50% 100%, 19% 91%, 2% 63%, 20% 20%);
-    transform-origin: 50% 128px;
+    transform-origin: 50% 148px;
     transition: filter 150ms ease;
 }
+/* Newer petals tuck beneath older ones but extend farther outward. */
+.petal--outer {
+    height: 232px;
+    margin-top: -212px;
+    transform-origin: 50% 192px;
+    background: linear-gradient(110deg, #b6e3b8, #63a58a);
+}
+.petal--outer .petal-content { top: 18px; }
+.petal--outer .petal-icon { font-size: 25px; }
+.petal--outer .petal-name { font-size: 11px; }
 .petal:hover, .petal:focus-visible { filter: brightness(1.2); }
-.petal--active { background: linear-gradient(110deg, #a3d9f4, #4784b5); }
+.petal--active, .petal--outer.petal--active { background: linear-gradient(110deg, #a3d9f4, #4784b5); }
+/* The tip extends outward. Icon and label stay together and upright. */
 .petal-content {
     position: absolute;
-    top: 8px;
+    top: 23px;
     left: 50%;
-    transform: translateX(-50%);
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
+    gap: 3px;
+    width: 100px;
+    margin-left: -50px;
+    pointer-events: none;
+    transform: rotate(calc(-1 * var(--petal-angle)));
 }
-.petal-icon { font-size: 26px; line-height: 1; }
-.petal-name { max-width: 88px; font-size: 12px; font-weight: 750; overflow-wrap: anywhere; }
+.petal-icon {
+    display: block;
+    font-size: 26px;
+    line-height: 1.1;
+}
+.petal-name {
+    display: block;
+    max-width: 96px;
+    font-size: 12px;
+    font-weight: 750;
+    line-height: 1.2;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
 .flower-center {
     position: absolute;
     top: 50%;
     left: 50%;
-    z-index: 2;
+    z-index: 30;
     width: 84px;
     height: 84px;
     transform: translate(-50%, -50%);
@@ -150,14 +176,19 @@ button:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-off
     .flower { height: 340px; }
     .petal {
     width: 80px;
-    height: 125px;
+    height: 139px;
     margin-left: -40px;
-    margin-top: -111px;
+    margin-top: -125px;
     padding-top: 10px;
-    transform-origin: 50% 98px;
+    transform-origin: 50% 112px;
     }
+    .petal-content { top: 14px; width: 70px; margin-left: -35px; gap: 2px; }
+    .petal--outer { height: 169px; margin-top: -155px; transform-origin: 50% 142px; }
+    .petal--outer .petal-content { top: 12px; }
     .petal-icon { font-size: 20px; }
-    .petal-name { font-size: 10px; max-width: 65px; }
+    .petal--outer .petal-icon { font-size: 18px; }
+    .petal--outer .petal-name { font-size: 9px; }
+    .petal-name { font-size: 10px; max-width: 68px; }
     .flower-center { width: 65px; height: 65px; font-size: 24px; }
     .panel { padding: 10px; }
 }
