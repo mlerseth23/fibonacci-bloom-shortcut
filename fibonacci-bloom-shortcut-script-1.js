@@ -62,7 +62,6 @@
       // Counter-rotate the contents so icons and labels stay upright.
       const content = document.createElement("span");
       content.className = "petal-content";
-      content.style.transform = `rotate(${-angle}deg)`;
 
       const icon = document.createElement("span");
       icon.className = "petal-icon";
