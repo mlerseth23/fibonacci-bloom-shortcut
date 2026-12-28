@@ -1,5 +1,381 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fibonacci Bloom Prototype</title><style>
-:root{font-family:system-ui,Segoe UI,sans-serif;color:#e9f8ee;background:#101c1b}*{box-sizing:border-box}body{margin:0}.desktop{min-height:100vh;background:radial-gradient(circle at 50% 40%,#284d46,#102322 65%,#0c1819);padding:18px 18px 86px}.top{max-width:760px;margin:auto}.top h1{margin:0;font-size:1.4rem}.top p{color:#b9d3ca;margin:.4rem 0}.dock{position:fixed;bottom:0;left:0;right:0;background:#0a1517eF;border-top:1px solid #63847b;display:flex;align-items:center;gap:12px;padding:10px 18px;z-index:5}.spiral{border:2px solid #a9e2b2;border-radius:50%;width:48px;height:48px;background:#1d4037;color:#d9ffdf;font-size:30px;cursor:pointer}.hint{font-size:13px;color:#c4d8cf}.panel{max-width:740px;margin:20px auto;background:#152b29dd;border:1px solid #608b7b;border-radius:22px;padding:14px;box-shadow:0 15px 35px #0007}.hidden{display:none}.tabs{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.tabs button,.action{background:#28443e;color:#e8f6eb;border:1px solid #7ba993;border-radius:12px;padding:10px 16px;cursor:pointer;font-weight:650}.tabs button[aria-pressed=true]{background:#b4e4bf;color:#112c22}.flower{position:relative;width:min(100%,560px);height:440px;margin:10px auto 0}.petal{position:absolute;left:50%;top:50%;width:118px;height:168px;margin-left:-59px;margin-top:-148px;transform-origin:50% 128px;clip-path:polygon(50% 0%,80% 20%,98% 63%,81% 91%,50% 100%,19% 91%,2% 63%,20% 20%);border:0;background:linear-gradient(110deg,#92cfa5,#3d8c70);color:#0b2b23;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:16px;gap:6px;transition:filter .15s}.petal:hover,.petal:focus-visible{filter:brightness(1.3);outline:3px solid white;outline-offset:2px}.petal .inside{display:flex;flex-direction:column;align-items:center;gap:4px}.petal .icon{font-size:26px;line-height:1}.petal .name{font-size:12px;font-weight:750;max-width:88px;overflow-wrap:anywhere;text-align:center}.center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:84px;height:84px;border-radius:50%;border:4px solid #c1e7c8;background:#23463c;color:white;z-index:2;font-size:30px;cursor:pointer}.tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}.tools input{background:#0e211e;border:1px solid #8cb9a3;border-radius:9px;color:white;padding:10px;min-width:0;max-width:180px}.status{text-align:center;color:#c9e6d5;min-height:24px}.demo{max-width:700px;margin:14px auto;border:1px solid #52776c;border-radius:14px;padding:15px;background:#0e211e}.demo h3{margin:0 0 6px}.demo button{float:right}.small{font-size:12px;color:#b9d3ca}@media(max-width:600px){.desktop{padding:14px 10px 85px}.flower{height:340px}.petal{width:80px;height:125px;margin-left:-40px;margin-top:-111px;transform-origin:50% 98px;padding-top:10px}.petal .icon{font-size:20px}.petal .name{font-size:10px;max-width:65px}.center{width:65px;height:65px;font-size:24px}.panel{padding:8px}.tools input{max-width:135px}}
-</style></head><body><main class="desktop"><header class="top"><h1>🌿 Fibonacci Bloom</h1><p>A clickable concept based on your flower launcher sketches. Open it with the spiral below.</p></header><section class="panel hidden" id="panel"><div class="tabs"><button id="shortcuts" aria-pressed="true">🌱 Shortcuts</button><button id="active" aria-pressed="false">🍃 In-Use</button></div><div class="flower" id="flower" aria-label="Flower launcher"><button class="center" id="hub" title="Close flower" aria-label="Close flower">⌂</button></div><div class="tools" id="tools"><input id="label" aria-label="Shortcut name" placeholder="Shortcut name" maxlength="22"><input id="url" aria-label="Website address" placeholder="https://example.com"><button class="action" id="add">Add leaf</button><button class="action" id="remove">Remove last</button></div><p class="status" id="status" aria-live="polite">Select a petal.</p><p class="small" style="text-align:center">Concept geometry: petals radiate from a shared hub. This is a flower-inspired layout, not a strict Fibonacci packing algorithm.</p></section><section id="windowArea" aria-live="polite"></section></main><footer class="dock"><button class="spiral" id="launch" aria-label="Toggle Fibonacci Bloom" aria-expanded="false">🌀</button><span class="hint">Quick Reference / Dock · Click spiral to bloom</span></footer><script>
-(()=>{const $=id=>document.getElementById(id), panel=$('panel'), flower=$('flower'), status=$('status');let mode='shortcuts';let shortcuts=[{name:'Email',icon:'✉️',url:'https://outlook.live.com/'},{name:'Settings',icon:'⚙️'},{name:'Copilot',icon:'✨',url:'https://copilot.microsoft.com/'},{name:'Photos',icon:'🖼️'},{name:'Phone',icon:'📞'},{name:'Browser',icon:'🌐'}];let windows=[{name:'Browser',icon:'🌐'},{name:'Notes',icon:'📝'},{name:'Music',icon:'🎵'}];function note(t){status.textContent=t}function toggle(open){panel.classList.toggle('hidden',!open);$('launch').setAttribute('aria-expanded',String(open))}function render(){flower.querySelectorAll('.petal').forEach(x=>x.remove());$('shortcuts').setAttribute('aria-pressed',String(mode==='shortcuts'));$('active').setAttribute('aria-pressed',String(mode==='active'));$('tools').hidden=mode!=='shortcuts';let items=mode==='shortcuts'?shortcuts:windows;items.forEach((item,i)=>{let b=document.createElement('button');b.type='button';b.className='petal';const angle=i*360/Math.max(items.length,1);b.style.transform=`rotate(${angle}deg)`;b.style.background=mode==='shortcuts'?'linear-gradient(110deg,#9bd8a9,#398b70)':'linear-gradient(110deg,#a3d9f4,#4784b5)';const inner=document.createElement('span');inner.className='inside';inner.style.transform=`rotate(${-angle}deg)`;const icon=document.createElement('span');icon.className='icon';icon.textContent=item.icon;const name=document.createElement('span');name.className='name';name.textContent=item.name;inner.append(icon,name);b.append(inner);b.title=item.name;b.setAttribute('aria-label',item.name);b.addEventListener('click',()=>select(item));flower.append(b)});note(items.length?`${items.length} ${mode==='shortcuts'?'shortcuts':'demo windows'} visible`:'No leaves in this view yet.')}function select(item){if(mode==='shortcuts'){if(item.url){const w=window.open(item.url,'_blank','noopener,noreferrer');note(w?'Opening '+item.name:'Browser may block opening '+item.name)}else{windows.push({name:item.name,icon:item.icon});mode='active';render();note(item.name+' added as a demo active window')}}else{const area=$('windowArea');area.replaceChildren();const box=document.createElement('section');box.className='demo';const close=document.createElement('button');close.className='action';close.textContent='Close demo window';close.addEventListener('click',()=>{windows=windows.filter(w=>w!==item);area.replaceChildren();render()});const h=document.createElement('h3');h.textContent=item.icon+' '+item.name;const p=document.createElement('p');p.textContent='This is a simulated active window. A native desktop version could switch to the real application.';box.append(close,h,p);area.append(box);note('Selected '+item.name)}}$('launch').addEventListener('click',()=>{toggle(panel.classList.contains('hidden'));render()});$('hub').addEventListener('click',()=>toggle(false));$('shortcuts').addEventListener('click',()=>{mode='shortcuts';render()});$('active').addEventListener('click',()=>{mode='active';render()});$('add').addEventListener('click',()=>{const name=$('label').value.trim(),url=$('url').value.trim();if(!name){note('Enter a shortcut name first.');return}if(shortcuts.length>=12){note('Prototype limit: 12 leaves.');return}if(url&&!/^https?:\/\//i.test(url)){note('Website address must begin with https:// or http://');return}shortcuts.push({name,icon:'🔖',url});$('label').value='';$('url').value='';render();note('Added '+name)});$('remove').addEventListener('click',()=>{if(shortcuts.length){const x=shortcuts.pop();render();note('Removed '+x.name)}else note('No shortcuts to remove.')});render()})();
-</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fibonacci Bloom | Prototype</title>
+  <style>
+    /* ===== Theme ===== */
+    :root {
+      font-family: system-ui, "Segoe UI", sans-serif;
+      color: #e9f8ee;
+      background: #101c1b;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    [hidden] { display: none !important; }
+
+    /* ===== Desktop and taskbar ===== */
+    .desktop {
+      min-height: 100vh;
+      padding: 20px 16px 95px;
+      background: radial-gradient(circle at 50% 40%, #284d46, #102322 65%, #0c1819);
+    }
+    .intro { max-width: 740px; margin: 0 auto; }
+    .intro h1 { font-size: 1.5rem; margin: 0; }
+    .intro p { color: #c4d8cf; }
+    .taskbar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 18px;
+      background: #0a1517;
+      border-top: 1px solid #63847b;
+      z-index: 10;
+    }
+    .spiral-button {
+      width: 48px;
+      height: 48px;
+      border: 2px solid #a9e2b2;
+      border-radius: 50%;
+      background: #1d4037;
+      color: #fff;
+      font-size: 28px;
+    }
+    .taskbar-label { color: #c4d8cf; font-size: 0.85rem; }
+
+    /* ===== Flower panel and mode controls ===== */
+    .panel {
+      max-width: 740px;
+      margin: 24px auto;
+      padding: 16px;
+      border: 1px solid #608b7b;
+      border-radius: 22px;
+      background: #152b29;
+      box-shadow: 0 15px 35px #0007;
+    }
+    .mode-buttons, .shortcut-editor {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    .control-button {
+      padding: 10px 16px;
+      border: 1px solid #7ba993;
+      border-radius: 12px;
+      background: #28443e;
+      color: #e8f6eb;
+      font-weight: 650;
+    }
+    .mode-buttons [aria-pressed="true"] { background: #b4e4bf; color: #112c22; }
+    .shortcut-editor input {
+      min-width: 0;
+      width: 165px;
+      padding: 10px;
+      border: 1px solid #8cb9a3;
+      border-radius: 9px;
+      background: #0e211e;
+      color: white;
+    }
+    .status { text-align: center; color: #c9e6d5; min-height: 24px; }
+    .footnote { text-align: center; color: #b9d3ca; font-size: 0.8rem; }
+
+    /* ===== Flower and petals ===== */
+    .flower {
+      position: relative;
+      width: min(100%, 560px);
+      height: 440px;
+      margin: 10px auto;
+    }
+    .petal {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 118px;
+      height: 168px;
+      margin-left: -59px;
+      margin-top: -148px;
+      padding: 16px 8px 0;
+      border: none;
+      background: linear-gradient(110deg, #9bd8a9, #398b70);
+      color: #0b2b23;
+      clip-path: polygon(50% 0%, 80% 20%, 98% 63%, 81% 91%, 50% 100%, 19% 91%, 2% 63%, 20% 20%);
+      transform-origin: 50% 128px;
+      transition: filter 150ms ease;
+    }
+    .petal:hover, .petal:focus-visible { filter: brightness(1.2); }
+    .petal--active { background: linear-gradient(110deg, #a3d9f4, #4784b5); }
+    .petal-content { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+    .petal-icon { font-size: 26px; line-height: 1; }
+    .petal-name { max-width: 88px; font-size: 12px; font-weight: 750; overflow-wrap: anywhere; }
+    .flower-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      z-index: 2;
+      width: 84px;
+      height: 84px;
+      transform: translate(-50%, -50%);
+      border: 4px solid #c1e7c8;
+      border-radius: 50%;
+      background: #23463c;
+      color: white;
+      font-size: 30px;
+    }
+
+    /* ===== Demonstration windows ===== */
+    .demo-window {
+      max-width: 700px;
+      margin: 14px auto;
+      padding: 16px;
+      border: 1px solid #52776c;
+      border-radius: 14px;
+      background: #0e211e;
+    }
+    .demo-window h2 { margin-top: 0; }
+
+    @media (max-width: 600px) {
+      .flower { height: 340px; }
+      .petal {
+        width: 80px;
+        height: 125px;
+        margin-left: -40px;
+        margin-top: -111px;
+        padding-top: 10px;
+        transform-origin: 50% 98px;
+      }
+      .petal-icon { font-size: 20px; }
+      .petal-name { font-size: 10px; max-width: 65px; }
+      .flower-center { width: 65px; height: 65px; font-size: 24px; }
+      .panel { padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="desktop">
+    <header class="intro">
+      <h1>🌿 Fibonacci Bloom</h1>
+      <p>A flower-inspired application navigator. Click the spiral on the taskbar to begin.</p>
+    </header>
+
+    <section class="panel" id="panel" aria-label="Fibonacci Bloom launcher" hidden>
+      <nav class="mode-buttons" aria-label="Flower mode">
+        <button class="control-button" id="shortcutsMode" type="button" aria-pressed="true">🌱 Shortcuts</button>
+        <button class="control-button" id="activeMode" type="button" aria-pressed="false">🍃 In-Use</button>
+      </nav>
+
+      <div class="flower" id="flower" aria-label="Application petals">
+        <button class="flower-center" id="closeFlower" type="button" aria-label="Close flower">⌂</button>
+      </div>
+
+      <div class="shortcut-editor" id="shortcutEditor">
+        <input id="shortcutName" aria-label="Shortcut name" placeholder="Shortcut name" maxlength="22">
+        <input id="shortcutUrl" aria-label="Website address" placeholder="https://example.com">
+        <button class="control-button" id="addShortcut" type="button">Add leaf</button>
+        <button class="control-button" id="removeShortcut" type="button">Remove last</button>
+      </div>
+
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <p class="footnote">Early concept: radial petals, not yet a mathematical Fibonacci packing algorithm.</p>
+    </section>
+
+    <section id="demoWindowArea" aria-live="polite"></section>
+  </main>
+
+  <footer class="taskbar">
+    <button class="spiral-button" id="launcherButton" type="button" aria-label="Toggle Fibonacci Bloom" aria-expanded="false">🌀</button>
+    <span class="taskbar-label">Quick Reference / Dock</span>
+  </footer>
+
+  <script>
+    "use strict";
+
+    // ===== Prototype data =====
+    // Website shortcuts can open links. Other shortcuts create simulated windows.
+    const shortcuts = [
+      { name: "Email", icon: "✉️", url: "https://outlook.live.com/" },
+      { name: "Settings", icon: "⚙️" },
+      { name: "Copilot", icon: "✨", url: "https://copilot.microsoft.com/" },
+      { name: "Photos", icon: "🖼️" },
+      { name: "Phone", icon: "📞" },
+      { name: "Browser", icon: "🌐" }
+    ];
+
+    let activeWindows = [
+      { name: "Browser", icon: "🌐" },
+      { name: "Notes", icon: "📝" },
+      { name: "Music", icon: "🎵" }
+    ];
+
+    const MAX_SHORTCUTS = 12;
+    let currentMode = "shortcuts";
+    const element = (id) => document.getElementById(id);
+
+    const ui = {
+      panel: element("panel"),
+      flower: element("flower"),
+      status: element("status"),
+      launcher: element("launcherButton"),
+      shortcutsMode: element("shortcutsMode"),
+      activeMode: element("activeMode"),
+      editor: element("shortcutEditor"),
+      name: element("shortcutName"),
+      url: element("shortcutUrl"),
+      demoArea: element("demoWindowArea")
+    };
+
+    // ===== Launcher controls =====
+    function setStatus(message) {
+      ui.status.textContent = message;
+    }
+
+    function showFlower(isOpen) {
+      ui.panel.hidden = !isOpen;
+      ui.launcher.setAttribute("aria-expanded", String(isOpen));
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      renderFlower();
+    }
+
+    // ===== Rendering =====
+    function makePetal(item, index, count) {
+      const angle = (index * 360) / count;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `petal ${currentMode === "active" ? "petal--active" : ""}`;
+      button.style.transform = `rotate(${angle}deg)`;
+      button.title = item.name;
+      button.setAttribute("aria-label", item.name);
+
+      // Counter-rotate the contents so icons and labels stay upright.
+      const content = document.createElement("span");
+      content.className = "petal-content";
+      content.style.transform = `rotate(${-angle}deg)`;
+
+      const icon = document.createElement("span");
+      icon.className = "petal-icon";
+      icon.textContent = item.icon;
+
+      const label = document.createElement("span");
+      label.className = "petal-name";
+      label.textContent = item.name;
+
+      content.append(icon, label);
+      button.append(content);
+      button.addEventListener("click", () => selectPetal(item));
+      return button;
+    }
+
+    function renderFlower() {
+      ui.flower.querySelectorAll(".petal").forEach((petal) => petal.remove());
+
+      const showingShortcuts = currentMode === "shortcuts";
+      const items = showingShortcuts ? shortcuts : activeWindows;
+
+      ui.shortcutsMode.setAttribute("aria-pressed", String(showingShortcuts));
+      ui.activeMode.setAttribute("aria-pressed", String(!showingShortcuts));
+      ui.editor.hidden = !showingShortcuts;
+
+      items.forEach((item, index) => {
+        ui.flower.append(makePetal(item, index, items.length));
+      });
+
+      setStatus(`${items.length} ${showingShortcuts ? "shortcuts" : "demo windows"} visible`);
+    }
+
+    // ===== Petal actions =====
+    function selectPetal(item) {
+      if (currentMode === "shortcuts") {
+        if (item.url) {
+          // Opening a website is the only real external action in this prototype.
+          window.open(item.url, "_blank", "noopener,noreferrer");
+          setStatus(`Requested website: ${item.name}`);
+        } else {
+          activeWindows.push({ name: item.name, icon: item.icon });
+          switchMode("active");
+          setStatus(`${item.name} added as a simulated active window`);
+        }
+        return;
+      }
+
+      showDemoWindow(item);
+    }
+
+    function showDemoWindow(item) {
+      ui.demoArea.replaceChildren();
+
+      const windowBox = document.createElement("section");
+      windowBox.className = "demo-window";
+
+      const title = document.createElement("h2");
+      title.textContent = `${item.icon} ${item.name}`;
+
+      const description = document.createElement("p");
+      description.textContent = "This is a simulated window. Real desktop application switching comes later.";
+
+      const close = document.createElement("button");
+      close.className = "control-button";
+      close.type = "button";
+      close.textContent = "Close demo window";
+      close.addEventListener("click", () => {
+        activeWindows = activeWindows.filter((windowItem) => windowItem !== item);
+        ui.demoArea.replaceChildren();
+        renderFlower();
+      });
+
+      windowBox.append(title, description, close);
+      ui.demoArea.append(windowBox);
+      setStatus(`Selected ${item.name}`);
+    }
+
+    // ===== Shortcut editing =====
+    function addShortcut() {
+      const name = ui.name.value.trim();
+      const url = ui.url.value.trim();
+
+      if (!name) return setStatus("Enter a shortcut name first.");
+      if (shortcuts.length >= MAX_SHORTCUTS) return setStatus("Prototype limit: 12 leaves.");
+      if (url && !/^https?:\/\//i.test(url)) {
+        return setStatus("Website address must begin with https:// or http://");
+      }
+
+      shortcuts.push({ name, icon: "🔖", url });
+      ui.name.value = "";
+      ui.url.value = "";
+      renderFlower();
+      setStatus(`Added ${name}`);
+    }
+
+    function removeLastShortcut() {
+      if (!shortcuts.length) return setStatus("No shortcuts to remove.");
+      const removed = shortcuts.pop();
+      renderFlower();
+      setStatus(`Removed ${removed.name}`);
+    }
+
+    // ===== Event listeners =====
+    ui.launcher.addEventListener("click", () => {
+      showFlower(ui.panel.hidden);
+      renderFlower();
+    });
+    element("closeFlower").addEventListener("click", () => showFlower(false));
+    ui.shortcutsMode.addEventListener("click", () => switchMode("shortcuts"));
+    ui.activeMode.addEventListener("click", () => switchMode("active"));
+    element("addShortcut").addEventListener("click", addShortcut);
+    element("removeShortcut").addEventListener("click", removeLastShortcut);
+
+    renderFlower();
+  </script>
+</body>
+</html>
