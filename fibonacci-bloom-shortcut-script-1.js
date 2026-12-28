@@ -17,7 +17,8 @@
       { name: "Music", icon: "🎵" }
     ];
 
-    const MAX_SHORTCUTS = 12;
+    const MAX_SHORTCUTS = 16;
+    const PETALS_PER_LAYER = 8;
     let currentMode = "shortcuts";
     const element = (id) => document.getElementById(id);
 
@@ -51,15 +52,21 @@
 
     // ===== Rendering =====
     function makePetal(item, index, count) {
-      const angle = (index * 360) / count;
+      // First eight slots stay fixed; later petals extend outward between them.
+      const isOuterLayer = index >= PETALS_PER_LAYER;
+      const slot = index % PETALS_PER_LAYER;
+      const angle = slot * 45 + (isOuterLayer ? 22.5 : 0);
       const button = document.createElement("button");
       button.type = "button";
-      button.className = `petal ${currentMode === "active" ? "petal--active" : ""}`;
+      button.className = `petal ${currentMode === "active" ? "petal--active" : ""} ${isOuterLayer ? "petal--outer" : ""}`;
       button.style.transform = `rotate(${angle}deg)`;
+      // Earlier petals are stacked above later petals.
+      button.style.zIndex = String(20 - index);
+      button.style.setProperty("--petal-angle", `${angle}deg`);
       button.title = item.name;
       button.setAttribute("aria-label", item.name);
 
-      // Counter-rotate the contents so icons and labels stay upright.
+      // CSS counter-rotates the icon and label together, keeping both upright.
       const content = document.createElement("span");
       content.className = "petal-content";
 
@@ -145,7 +152,7 @@
       const url = ui.url.value.trim();
 
       if (!name) return setStatus("Enter a shortcut name first.");
-      if (shortcuts.length >= MAX_SHORTCUTS) return setStatus("Prototype limit: 12 leaves.");
+      if (shortcuts.length >= MAX_SHORTCUTS) return setStatus("Prototype limit: 16 leaves.");
       if (url && !/^https?:\/\//i.test(url)) {
         return setStatus("Website address must begin with https:// or http://");
       }
