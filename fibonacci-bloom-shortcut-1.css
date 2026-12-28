@@ -108,7 +108,16 @@ button:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-off
 }
 .petal:hover, .petal:focus-visible { filter: brightness(1.2); }
 .petal--active { background: linear-gradient(110deg, #a3d9f4, #4784b5); }
-.petal-content { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.petal-content {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
 .petal-icon { font-size: 26px; line-height: 1; }
 .petal-name { max-width: 88px; font-size: 12px; font-weight: 750; overflow-wrap: anywhere; }
 .flower-center {
